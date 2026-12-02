@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0917">
+  <title>Poke'Catch Online</title>
+  <link rel="icon" type="image/png" href="login-assets/logo.png">
+  <link id="thin-login-css" rel="stylesheet" href="login.css">
+  <script>
+    window.BOOT_FAIL = function () {
+      var st = document.getElementById('login-status');
+      if (st) { st.textContent = 'Không thể khởi chạy trò chơi. Vui lòng thử lại.'; st.className = 'status-msg err'; }
+    };
+  </script>
+</head>
+<body>
+  <div id="vault-login-shell" class="login-card">
+    <div class="brand">
+      <img src="login-assets/logo.png" alt="Poke'Catch">
+      <div>
+        <h1>Poke'Catch Online</h1>
+        <p class="brand-sub">Phiêu lưu &amp; Thu phục Pokémon</p>
+      </div>
+    </div>
+
+    <form id="login-form" autocomplete="off">
+      <div class="field">
+        <label for="inp-user">Tên Huấn Luyện Viên</label>
+        <input id="inp-user" type="text" placeholder="Nhập tên tài khoản…" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="inp-pass">Mật khẩu</label>
+        <input id="inp-pass" type="password" placeholder="Nhập mật khẩu…" autocomplete="current-password" required>
+      </div>
+      <div class="actions">
+        <button type="submit" id="btn-login" class="btn btn-primary">Đăng Nhập</button>
+        <button type="button" id="btn-register" class="btn btn-sec">Đăng Ký Mới</button>
+      </div>
+    </form>
+
+    <div id="login-prog-wrap" class="prog-wrap" hidden>
+      <div class="prog-track"><div id="login-prog-fill" class="prog-fill"></div></div>
+      <div id="login-status" class="status-msg"></div>
+    </div>
+  </div>
+
+  <!-- Hardened Thin-Client SDK (strict order: anti-hook FIRST!) -->
+  <script src="sdk/anti-hook.js"></script>
+  <script src="sdk/vault-crypto.js"></script>
+  <script src="sdk/asset-bridge.js"></script>
+  <script src="sdk/bootstrap.js"></script>
+</body>
+</html>

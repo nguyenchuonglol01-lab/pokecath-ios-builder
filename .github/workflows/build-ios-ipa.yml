@@ -1,0 +1,65 @@
+name: Build iOS IPA (PokeCatch Online)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Capacitor & sync Login Shell into iOS
+        working-directory: client
+        run: |
+          npm install --no-audit --no-fund
+          npx cap sync ios
+
+      - name: Install CocoaPods dependencies
+        working-directory: client/ios/App
+        run: pod install
+
+      - name: Archive ARM64 iOS App (Release, Unsigned for Universal Sideload / Re-Sign)
+        working-directory: client/ios/App
+        run: |
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            archive \
+            -archivePath "$PWD/build/App.xcarchive"
+
+      - name: Package & Verify ARM64 Mach-O IPA
+        working-directory: client/ios/App
+        run: |
+          rm -rf Payload PokeCatch-Online-iOS.ipa
+          mkdir -p Payload
+          cp -R "$PWD/build/App.xcarchive/Products/Applications/App.app" Payload/App.app
+          echo "=== Verify Binary ==="
+          file Payload/App.app/App
+          echo "=== Verify Embedded Frameworks ==="
+          ls -la Payload/App.app/Frameworks || true
+          echo "=== Verify Minimal Public Shell ==="
+          ls -la Payload/App.app/public
+          zip -qr PokeCatch-Online-iOS.ipa Payload
+          ls -lh PokeCatch-Online-iOS.ipa
+
+      - name: Upload PokeCatch-Online-iOS.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PokeCatch-Online-iOS-IPA
+          path: client/ios/App/PokeCatch-Online-iOS.ipa
